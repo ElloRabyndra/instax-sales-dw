@@ -2,12 +2,6 @@
 
 This project is an implementation of a Data Warehouse system designed to analyze Fujifilm Instax product sales transaction data. The project encompasses data modeling (Star Schema), the Extract, Transform, Load (ETL) process using Pentaho Data Integration, and the execution of business analysis queries and OLAP operations on a MySQL database.
 
-## Project Architecture
-
-![Project Architecture](image/architecture.png)
-
-This project features an end-to-end workflow starting from raw CSV data, progressing through data transformation via Pentaho, and culminating in data storage within a relational Data Warehouse for analysis purposes.
-
 ## Technologies Used
 
 - **ETL Tool:** Pentaho Data Integration (PDI / Kettle)
@@ -25,8 +19,45 @@ The data utilized consists of Fujifilm Instax sales transactions with the follow
 
 ## Data Modeling (Star Schema)
 
-![Star Schema](image/star_schema.png)
-
+```
+                    ┌──────────────────┐
+                    │   dim_waktu      │
+                    │──────────────────│
+                    │ PK waktu_id      │
+                    │    tanggal       │
+                    │    tahun         │
+                    │    bulan         │
+                    │    hari          │
+                    └────────┬─────────┘
+                             │
+┌──────────────────┐         │         ┌──────────────────┐
+│   dim_produk     │         │         │   dim_toko       │
+│──────────────────│         │         │──────────────────│
+│ PK produk_id     │         │         │ PK toko_id       │
+│    kategori      │         │         │    lokasi_toko   │
+│    nama_produk   │         │         └────────┬─────────┘
+└────────┬─────────┘         │                  │
+         │          ┌────────┴──────────┐        │
+         │          │  fakta_penjualan  │        │
+         └──────────│───────────────────│────────┘
+                    │ PK penjualan_id   │
+                    │ FK produk_id      │
+                    │ FK toko_id        │
+                    │ FK pembayaran_id  │
+                    │ FK waktu_id       │
+                    │    harga_satuan   │
+                    │    qty            │
+                    │    diskon_idr     │
+                    │    total_penjualan│
+                    └────────┬──────────┘
+                             │
+                    ┌────────┴──────────┐
+                    │  dim_pembayaran   │
+                    │───────────────────│
+                    │ PK pembayaran_id  │
+                    │    metode_bayar   │
+                    └───────────────────┘
+```
 The `dw_instax` database is structured using a Star Schema, consisting of one fact table and four dimension tables:
 
 - **Fact Table:** `fakta_penjualan` (stores quantitative metrics such as unit price, quantity, discount, and total sales).
@@ -37,8 +68,6 @@ The `dw_instax` database is structured using a Star Schema, consisting of one fa
   - `dim_pembayaran`: Stores the payment methods used by customers.
 
 ## ETL Process (Extract, Transform, Load)
-
-![ETL Flow](image/etl_flow.png)
 
 The data migration and transformation process is orchestrated using Pentaho Data Integration. This process is divided into several files:
 
